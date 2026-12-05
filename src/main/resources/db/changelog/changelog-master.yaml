@@ -1,0 +1,80 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-tables
+      author: card-display-team
+      changes:
+        - sqlFile:
+            path: 01-schema.sql
+            relativeToChangelogFile: true
+
+  - changeSet:
+      id: 002-seed-data
+      author: card-display-team
+      changes:
+        - sqlFile:
+            path: 02-seed.sql
+            relativeToChangelogFile: true
+
+  - changeSet:
+      id: 003-transactions
+      author: card-display-team
+      changes:
+        - sqlFile:
+            path: 03-transactions.sql
+            relativeToChangelogFile: true
+
+  - changeSet:
+      id: 004-seed-transactions
+      author: card-display-team
+      changes:
+        - sqlFile:
+            path: 04-seed-transactions.sql
+            relativeToChangelogFile: true
+
+  - changeSet:
+      id: 005-card-design
+      author: card-display-team
+      changes:
+        - sqlFile:
+            path: 05-card-design.sql
+            relativeToChangelogFile: true
+
+  - changeSet:
+      id: 006-currency-code
+      author: card-display-team
+      changes:
+        - sqlFile:
+            path: 06-currency-code.sql
+            relativeToChangelogFile: true
+
+  - changeSet:
+      id: 007-card-limits
+      author: card-display-team
+      changes:
+        - sqlFile:
+            path: 07-card-limits.sql
+            relativeToChangelogFile: true
+
+  - changeSet:
+      id: 008-seed-default-limits
+      author: card-display-team
+      changes:
+        - sqlFile:
+            path: 08-seed-default-limits.sql
+            relativeToChangelogFile: true
+
+  - changeSet:
+      id: 009-reissued-from
+      author: card-display-team
+      changes:
+        - sqlFile:
+            path: 09-reissued-from.sql
+            relativeToChangelogFile: true
+
+  - changeSet:
+      id: 013-shedlock
+      author: card-display-team
+      changes:
+        - sqlFile:
+            path: 13-shedlock.sql
+            relativeToChangelogFile: true

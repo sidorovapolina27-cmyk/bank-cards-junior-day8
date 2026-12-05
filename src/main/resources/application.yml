@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: card-display-service
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/cards_stage08
+    username: dev
+    password: dev123
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+  liquibase:
+    change-log: classpath:db/changelog/changelog-master.yaml
+
+cards:
+  expire-interval-ms: 60000
+  expire-initial-delay-ms: 60000
