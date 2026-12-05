@@ -72,9 +72,34 @@ databaseChangeLog:
             relativeToChangelogFile: true
 
   - changeSet:
+      id: 010-card-audit
+      author: card-display-team
+      changes:
+        - sqlFile:
+            path: 10-card-audit.sql
+            relativeToChangelogFile: true
+
+  - changeSet:
+      id: 011-audit-reason
+      author: card-display-team
+      changes:
+        - sqlFile:
+            path: 11-audit-reason.sql
+            relativeToChangelogFile: true
+
+  - changeSet:
+      id: 012-card-billings
+      author: card-display-team
+      changes:
+        - sqlFile:
+            path: 12-card-billings.sql
+            relativeToChangelogFile: true
+
+  - changeSet:
       id: 013-shedlock
       author: card-display-team
       changes:
         - sqlFile:
             path: 13-shedlock.sql
             relativeToChangelogFile: true
+

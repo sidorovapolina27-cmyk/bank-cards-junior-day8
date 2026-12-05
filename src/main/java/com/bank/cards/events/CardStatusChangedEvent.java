@@ -21,4 +21,5 @@ public class CardStatusChangedEvent {
     private CardStatus oldStatus;
     private CardStatus newStatus;
     private LocalDateTime changedAt;
+    private String reason;
 }

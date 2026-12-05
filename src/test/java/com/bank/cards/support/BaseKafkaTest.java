@@ -10,6 +10,7 @@ import org.apache.kafka.common.serialization.ByteArrayDeserializer;
 import org.apache.kafka.common.serialization.ByteArraySerializer;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.apache.kafka.common.serialization.StringSerializer;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -37,6 +38,13 @@ import static org.assertj.core.api.Assertions.fail;
 @ActiveProfiles("test")
 @EmbeddedKafka(bootstrapServersProperty = "spring.kafka.bootstrap-servers")
 public abstract class BaseKafkaTest {
+
+    private long testStartMillis;
+
+    @BeforeEach
+    void recordTestStart() {
+        this.testStartMillis = System.currentTimeMillis();
+    }
 
     @Autowired
     protected KafkaTemplate<String, Object> kafkaTemplate;
@@ -79,7 +87,11 @@ public abstract class BaseKafkaTest {
             List<ConsumerRecord<String, byte[]>> out = new ArrayList<>();
             long deadline = System.currentTimeMillis() + 15_000;
             while (System.currentTimeMillis() < deadline && out.size() < minCount) {
-                consumer.poll(Duration.ofMillis(300)).forEach(out::add);
+                consumer.poll(Duration.ofMillis(300)).forEach(rec -> {
+                    if (rec.timestamp() >= testStartMillis) {
+                        out.add(rec);
+                    }
+                });
             }
             return out;
         }

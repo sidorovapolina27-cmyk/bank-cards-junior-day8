@@ -25,7 +25,8 @@ public class CardEventsReplayer {
                 cardId,
                 CardStatus.BLOCKED,
                 CardStatus.ACTIVE,
-                LocalDateTime.now()
+                LocalDateTime.now(),
+                "Только вручную"
         );
         kafkaTemplate.send("card-events", String.valueOf(cardId), event);
     }

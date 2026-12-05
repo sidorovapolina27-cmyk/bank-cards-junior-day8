@@ -1,5 +1,7 @@
 debug: true
 spring:
+  liquibase:
+    clear-checksums: true
   kafka:
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer

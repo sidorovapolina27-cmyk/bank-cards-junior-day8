@@ -2,6 +2,8 @@ package com.bank.cards.card;
 
 import com.bank.cards.client.ClientNotFoundException;
 import com.bank.cards.client.ClientRepository;
+import com.bank.cards.events.CardEventPublisher;
+import com.bank.cards.events.CardStatusChangedEvent;
 import com.bank.cards.infra.CardNumberGenerator;
 import com.bank.cards.limit.CardLimit;
 import com.bank.cards.limit.CardLimitRepository;
@@ -36,6 +38,8 @@ public class CardService {
     private final TransactionMapper transactionMapper;
     private final LimitMapper limitMapper;
     private final CardNumberGenerator cardNumberGenerator;
+    private final CardEventPublisher cardEventPublisher;
+
 
     public CardService(CardRepository cardRepository,
                        ClientRepository clientRepository,
@@ -44,7 +48,7 @@ public class CardService {
                        CardMapper cardMapper,
                        TransactionMapper transactionMapper,
                        LimitMapper limitMapper,
-                       CardNumberGenerator cardNumberGenerator) {
+                       CardNumberGenerator cardNumberGenerator, CardEventPublisher cardEventPublisher) {
         this.cardRepository = cardRepository;
         this.clientRepository = clientRepository;
         this.transactionRepository = transactionRepository;
@@ -53,6 +57,7 @@ public class CardService {
         this.transactionMapper = transactionMapper;
         this.limitMapper = limitMapper;
         this.cardNumberGenerator = cardNumberGenerator;
+        this.cardEventPublisher = cardEventPublisher;
     }
 
     public CardDto getCard(long id) {
@@ -164,7 +169,9 @@ public class CardService {
                     "Блокировка возможна только для карты в статусе ACTIVE, текущий статус: " + card.getStatus());
         }
         card.setStatus(CardStatus.BLOCKED);
-        return cardMapper.toDto(cardRepository.save(card));
+        Card saved = cardRepository.save(card);
+        publishStatusChange(saved, CardStatus.ACTIVE);
+        return cardMapper.toDto(saved);
     }
 
     /** Разблокировка: разрешена только для заблокированной карты. */
@@ -175,7 +182,9 @@ public class CardService {
                     "Разблокировка возможна только для карты в статусе BLOCKED, текущий статус: " + card.getStatus());
         }
         card.setStatus(CardStatus.ACTIVE);
-        return cardMapper.toDto(cardRepository.save(card));
+        Card saved = cardRepository.save(card);
+        publishStatusChange(saved, CardStatus.BLOCKED);
+        return cardMapper.toDto(saved);
     }
 
     /**
@@ -203,8 +212,10 @@ public class CardService {
         newCard.setStatus(CardStatus.NEW);
         newCard.setCreatedAt(LocalDateTime.now());
 
+        CardStatus oldStatus = oldCard.getStatus();
         oldCard.setStatus(CardStatus.CLOSED);
         cardRepository.save(oldCard);
+        publishStatusChange(oldCard, oldStatus);
         return cardMapper.toDto(cardRepository.save(newCard));
     }
 
@@ -215,6 +226,9 @@ public class CardService {
             card.setStatus(CardStatus.EXPIRED);
         }
         cardRepository.saveAll(overdue);
+        for (Card card : overdue) {
+            publishStatusChange(card, CardStatus.ACTIVE);
+        }
         return overdue.size();
     }
 
@@ -248,8 +262,10 @@ public class CardService {
         if (card.getStatus() == CardStatus.CLOSED) {
             throw new CardOperationException("Карта " + id + " уже закрыта");
         }
+        CardStatus oldStatus = card.getStatus();
         card.setStatus(CardStatus.CLOSED);
         cardRepository.save(card);
+        publishStatusChange(card, oldStatus);
     }
 
     /** Валюта: переданная клиентом либо дефолт по платёжной системе. */
@@ -267,5 +283,10 @@ public class CardService {
     private Card requireCard(long cardId) {
         return cardRepository.findById(cardId)
                 .orElseThrow(() -> new CardNotFoundException(cardId));
+    }
+
+    private void publishStatusChange(Card card, CardStatus oldStatus) {
+        cardEventPublisher.publish(new CardStatusChangedEvent(
+                card.getId(), oldStatus, card.getStatus(), LocalDateTime.now(), null));
     }
 }

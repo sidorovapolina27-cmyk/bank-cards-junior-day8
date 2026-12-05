@@ -1,0 +1,1 @@
+ALTER TABLE card_audit ADD COLUMN reason VARCHAR(200);
